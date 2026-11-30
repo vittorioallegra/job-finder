@@ -720,16 +720,22 @@ if (gotSingleInstanceLock) {
       }
       if (tray !== null) return true;
       try {
+        const image = nativeImage.createFromPath(
+          resolveTrayIconPath({
+            isPackaged: app.isPackaged,
+            resourcesPath: process.resourcesPath,
+            appRoot: resolve(__dirname, "../.."),
+            platform: process.platform,
+          }),
+        );
+        // On macOS the icon is a template image of its own size (18 px, with a 36 px version for
+        // Retina screens); elsewhere the coloured app icon is scaled down.
+        const trayIcon =
+          process.platform === "darwin"
+            ? (image.setTemplateImage(true), image)
+            : image.resize({ width: 18, height: 18 });
         tray = createTrayController({
-          icon: nativeImage
-            .createFromPath(
-              resolveTrayIconPath({
-                isPackaged: app.isPackaged,
-                resourcesPath: process.resourcesPath,
-                appRoot: resolve(__dirname, "../.."),
-              }),
-            )
-            .resize({ width: 18, height: 18 }),
+          icon: trayIcon,
           translate: t,
           initial: appStatus.get(),
           actions: {

@@ -18,6 +18,11 @@ extraResources:
   # The tray or menu-bar icon is read from disk at run time (see resolveTrayIconPath).
   - from: build/icon.png
     to: icon.png
+  # The macOS menu-bar icon: a black-on-transparent template image, with its Retina version.
+  - from: build/trayTemplate.png
+    to: trayTemplate.png
+  - from: build/trayTemplate@2x.png
+    to: trayTemplate@2x.png
 asar: true
 icon: build/icon.png
 artifactName: "job-finder-${version}-${arch}.${ext}"
