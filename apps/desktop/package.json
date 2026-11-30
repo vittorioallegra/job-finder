@@ -1,6 +1,6 @@
 {
   "name": "@job-finder/desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Electron shell for job-finder: main process, preload and E2E smoke test.",
   "license": "MIT",
