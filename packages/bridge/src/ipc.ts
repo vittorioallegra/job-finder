@@ -45,7 +45,7 @@ import {
   DocumentSaveRequestSchema,
   DocumentSetLanguageRequestSchema,
 } from "./documents";
-import type { AppStatus, OpenNewJobsRequest } from "./app";
+import type { AppStatus, OpenNewJobsRequest, UpdateCheckResult } from "./app";
 import type { AutofillStartResult } from "./autofill";
 import { AutofillStartRequestSchema } from "./autofill";
 import type { ScoreStartResult } from "./scoring";
@@ -128,6 +128,7 @@ export const IPC_REQUEST_SCHEMAS = {
   "autofill:start": AutofillStartRequestSchema,
   "app:status": z.undefined(),
   "app:open-update": z.undefined(),
+  "app:check-update": z.undefined(),
   "app:take-pending-open": z.undefined(),
 } as const;
 
@@ -182,6 +183,7 @@ export interface IpcResponses {
   "autofill:start": AutofillStartResult;
   "app:status": AppStatus;
   "app:open-update": boolean;
+  "app:check-update": UpdateCheckResult;
   "app:take-pending-open": OpenNewJobsRequest | null;
 }
 

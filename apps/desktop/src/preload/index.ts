@@ -52,6 +52,7 @@ const api: JobFinderBridge = {
       };
     },
     openUpdate: () => invoke("app:open-update"),
+    checkUpdate: () => invoke("app:check-update"),
     takePendingOpen: () => invoke("app:take-pending-open"),
     onOpenNewJobs: (listener: (request: OpenNewJobsRequest) => void) => {
       const handler = (_event: unknown, payload: unknown) =>

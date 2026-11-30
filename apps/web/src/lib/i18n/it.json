@@ -185,7 +185,14 @@
     },
     "updates": {
       "checkEnabled": "Controlla le nuove versioni",
-      "hint": "Consulta le GitHub Releases per una versione più recente. Non viene inviato altro."
+      "hint": "Consulta le GitHub Releases per una versione più recente. Non viene inviato altro.",
+      "check": "Controlla ora",
+      "checking": "Controllo…",
+      "upToDate": "Hai l'ultima versione ({{version}}).",
+      "available": "È disponibile la versione {{latest}} (hai la {{version}}).",
+      "openRelease": "Apri la pagina della versione",
+      "failed": "Non è stato possibile completare il controllo. Riprova più tardi.",
+      "openFailed": "Non è stato possibile aprire la pagina della versione."
     },
     "secrets": {
       "keySet": "Una chiave è salvata.",

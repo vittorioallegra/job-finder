@@ -11,6 +11,7 @@ import {
   type AiTestResult,
   type ProfileDiscoveryResult,
   type ProfileExportResult,
+  type UpdateCheckResult,
   type ProfileReviewAiResult,
   type ProfileReviewView,
   type AiModelsResult,
@@ -44,6 +45,8 @@ export interface MemoryBridgeOptions {
   cvImport?: CvImportResult;
   /** A profile already saved before the page loads. Defaults to none (onboarding not done). */
   profile?: Profile;
+  /** What a manual update check answers. Defaults to up to date. */
+  updateCheck?: UpdateCheckResult;
   /** What the profile review answers; defaults to no findings and no written review. */
   profileReview?: ProfileReviewView;
   /** Outcome of the written review. Defaults to engine unavailable, since there is no engine here. */
@@ -293,6 +296,8 @@ export function createMemoryBridge(options: MemoryBridgeOptions = {}): JobFinder
       onStatusChange: () => () => {},
       // The page has no release to open and no notification to receive.
       openUpdate: async () => false,
+      checkUpdate: async () =>
+        structuredClone(options.updateCheck ?? { state: "up-to-date", version: "0.0.0" }),
       takePendingOpen: async () => null,
       onOpenNewJobs: () => () => {},
     },

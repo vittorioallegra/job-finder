@@ -185,7 +185,14 @@
     },
     "updates": {
       "checkEnabled": "Check for new versions",
-      "hint": "Looks at GitHub Releases for a newer version. Nothing else is sent."
+      "hint": "Looks at GitHub Releases for a newer version. Nothing else is sent.",
+      "check": "Check now",
+      "checking": "Checking…",
+      "upToDate": "You have the latest version ({{version}}).",
+      "available": "Version {{latest}} is available (you have {{version}}).",
+      "openRelease": "Open release page",
+      "failed": "The check could not be completed. Try again later.",
+      "openFailed": "Opening the release page failed."
     },
     "secrets": {
       "keySet": "A key is saved.",

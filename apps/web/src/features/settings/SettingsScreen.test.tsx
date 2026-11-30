@@ -1,5 +1,5 @@
 // protects=the settings screen loads and saves values through the bridge, never shows a stored key, leaves only Remove once a key is saved (the input and Save return after removing), keeps a key per provider, sets up Ollama;
-// fails_when=a choice of no AI still shows the AI fields or is not saved as off, an invalid change is saved, a key value is shown, a saved key still shows its input or Save, Remove shows without a key, a key leaks across providers;
+// fails_when=the manual update check is missing or its answer is not shown, a choice of no AI still shows the AI fields or is not saved as off, an invalid change is saved, a key value is shown, a saved key still shows its input or Save, Remove shows without a key, a key leaks across providers;
 // no_claim=visual layout, keyboard focus order and the real OS keychain are not checked here.
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -408,6 +408,36 @@ describe("settings screen", () => {
       expect.objectContaining({
         ai: expect.objectContaining({ enabled: false, provider: "anthropic", model: "" }),
       }),
+    );
+  });
+
+  it("checks for a new version when asked, and shows the answer next to the button with a way to open the release page", async () => {
+    const memory = createMemoryBridge({
+      updateCheck: { state: "available", version: "0.1.0", latest: "0.2.0" },
+    });
+    const openUpdate = vi.fn(async () => true);
+    const checkUpdate = vi
+      .fn()
+      .mockResolvedValueOnce({ state: "available", version: "0.1.0", latest: "0.2.0" })
+      .mockResolvedValueOnce({ state: "up-to-date", version: "0.2.0" })
+      .mockResolvedValueOnce({ state: "failed", version: "0.2.0" });
+    await render({ ...memory, app: { ...memory.app, checkUpdate, openUpdate } });
+
+    await act(async () => button(container, "Check now").click());
+    await act(async () => {});
+    expect(container.textContent).toContain("Version 0.2.0 is available (you have 0.1.0).");
+    await act(async () => button(container, "Open release page").click());
+    expect(openUpdate).toHaveBeenCalledTimes(1);
+
+    await act(async () => button(container, "Check now").click());
+    await act(async () => {});
+    expect(container.textContent).toContain("You have the latest version (0.2.0).");
+    expect(container.textContent).not.toContain("Open release page");
+
+    await act(async () => button(container, "Check now").click());
+    await act(async () => {});
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain(
+      "could not be completed",
     );
   });
 

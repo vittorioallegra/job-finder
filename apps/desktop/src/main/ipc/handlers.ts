@@ -1,6 +1,7 @@
 import {
   IPC_REQUEST_SCHEMAS,
   type AppStatus,
+  type UpdateCheckResult,
   type OpenNewJobsRequest,
   type DocumentExportRequest,
   type DocumentGenerateRequest,
@@ -53,6 +54,8 @@ export interface AppStatusService {
   status(): AppStatus;
   /** Opens the release page of the newer version in the browser. Resolves false when there is none. */
   openUpdate(): Promise<boolean>;
+  /** Looks for a newer release now, whatever the last check was and the setting says. */
+  checkUpdate(): Promise<UpdateCheckResult>;
   /** A notification click waiting for the window; taking it clears it. */
   takePendingOpen(): OpenNewJobsRequest | null;
 }
@@ -144,6 +147,8 @@ export async function handleInvoke(
       return services.app.status();
     case "app:open-update":
       return services.app.openUpdate();
+    case "app:check-update":
+      return services.app.checkUpdate();
     case "app:take-pending-open":
       return services.app.takePendingOpen();
     case "profile:get":

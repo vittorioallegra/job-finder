@@ -7,6 +7,15 @@ export interface UpdateNotice {
   url: string;
 }
 
+/**
+ * What a check the user asked for found. `version` is the version running now; `available` carries
+ * the newer one, whose page opens through `openUpdate`. `failed`: GitHub or the engine did not answer.
+ */
+export type UpdateCheckResult =
+  | { state: "up-to-date"; version: string }
+  | { state: "available"; version: string; latest: string }
+  | { state: "failed"; version: string };
+
 export interface AppStatus {
   engine: EngineState;
   /** Null when the app is up to date, the check is off, or it has not run yet. */

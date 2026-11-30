@@ -17,6 +17,7 @@ import { SelectInput, type SelectOption } from "../../components/ui/SelectInput"
 import { TextInput } from "../../components/ui/TextInput";
 import { draftFromSettings, patchFromDraft, type SettingsDraft } from "./draft";
 import { SearchKey } from "./SearchKeys";
+import { UpdateCheck } from "./UpdateCheck";
 import { AiConnectionTest, SecretField } from "./AiControls";
 import { AiProviderFields } from "./AiProviderFields";
 import { defaultContextSize, type AiChoiceFields } from "./provider-choice";
@@ -307,6 +308,7 @@ function SettingsForm({ initialSettings, initialSecrets, bridge }: SettingsFormP
           checked={draft.checkUpdates}
           onChange={(event) => change("checkUpdates", event.target.checked)}
         />
+        <UpdateCheck />
       </Card>
 
       <div className="sticky bottom-4 flex items-center justify-end gap-4 rounded-2xl border border-app-border bg-app-surface/95 px-5 py-3 shadow-pop backdrop-blur">

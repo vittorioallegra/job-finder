@@ -621,6 +621,7 @@ if (gotSingleInstanceLock) {
             await shell.openExternal(notice.url);
             return true;
           },
+          checkUpdate: () => updates.checkNow(),
           takePendingOpen: () => openNewJobs.take(),
         },
         afterSettingsUpdate: (next) => {

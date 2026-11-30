@@ -163,6 +163,7 @@ function spyServices() {
     app: {
       status: () => ({ engine: "running", update: null }),
       openUpdate: async () => false,
+      checkUpdate: async () => ({ state: "up-to-date" as const, version: "0.1.0" }),
       takePendingOpen: () => null,
     },
     afterSettingsUpdate: () => {},
@@ -293,6 +294,7 @@ describe("IPC sender and payload guard", () => {
     services.app = {
       status: () => ({ engine: "failed", update: null }),
       openUpdate: async () => true,
+      checkUpdate: async () => ({ state: "up-to-date" as const, version: "0.1.0" }),
       takePendingOpen: () => ({}),
     };
     services.afterSettingsUpdate = (next) => seen.push(next.app.closeBehavior);
@@ -363,6 +365,7 @@ describe("IPC sender and payload guard", () => {
       [
         "ai:models",
         "ai:test-connection",
+        "app:check-update",
         "app:open-update",
         "app:status",
         "app:take-pending-open",

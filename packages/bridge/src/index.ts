@@ -27,7 +27,7 @@ import type {
   DocumentSaveRequest,
   DocumentSaveResult,
 } from "./documents";
-import type { AppStatus, OpenNewJobsRequest } from "./app";
+import type { AppStatus, OpenNewJobsRequest, UpdateCheckResult } from "./app";
 import type { AppSettings, AppSettingsPatch } from "./settings";
 import type { SecretName, SecretsStatus } from "./secrets";
 import type {
@@ -190,6 +190,8 @@ export interface JobFinderBridge {
     onStatusChange(listener: (status: AppStatus) => void): () => void;
     /** Opens the release page of the newer version in the browser. Resolves false when there is none. */
     openUpdate(): Promise<boolean>;
+    /** Looks for a newer release now, whatever the last check was and the setting says. */
+    checkUpdate(): Promise<UpdateCheckResult>;
     /** A notification click waiting for the window to open the new jobs; taking it clears it. */
     takePendingOpen(): Promise<OpenNewJobsRequest | null>;
     /** Subscribes to notification clicks while the window is open; returns the function that unsubscribes. */
