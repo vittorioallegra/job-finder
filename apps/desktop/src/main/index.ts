@@ -65,6 +65,7 @@ import { createMainWindow } from "./window";
 import {
   APP_OPEN_NEW_JOBS_CHANNEL,
   APP_STATUS_CHANNEL,
+  type AppPresence,
   type CloseBehavior,
 } from "@job-finder/bridge";
 import { createScheduler, type Scheduler } from "./scheduler/scheduler";
@@ -83,6 +84,7 @@ import {
 import { createTrayController, type TrayController } from "./tray/tray";
 import { resolveTrayIconPath } from "./tray/icon";
 import { setDisplayName } from "./app-name";
+import { applyPresence } from "./presence";
 import { createUpdateService, type UpdateService } from "./updates/update-service";
 import { createAppStatusStore } from "./app-status";
 import { applyLaunchAtLogin } from "./login-item";
@@ -205,6 +207,8 @@ if (gotSingleInstanceLock) {
     let quitting = false;
     let closePromptOpen = false;
     let tray: TrayController | null = null;
+    // Set once the tray can be made: puts the Dock and menu-bar icons as the setting says.
+    let applyPresenceNow: ((presence: AppPresence) => void) | null = null;
     let scheduler: Scheduler | null = null;
     // Status goes to every window and to the tray; the engine and the update check feed it.
     const appStatus = createAppStatusStore({ engine: "running", update: null }, (status) => {
@@ -638,6 +642,7 @@ if (gotSingleInstanceLock) {
           } catch (error) {
             logger.log("error", `launch at login not applied: ${String(error)}`);
           }
+          applyPresenceNow?.(next.app.presence);
           if (next.updates.checkEnabled) {
             void updates.checkIfDue();
           } else {
@@ -706,33 +711,46 @@ if (gotSingleInstanceLock) {
       app.quit();
     }
 
-    try {
-      tray = createTrayController({
-        icon: nativeImage
-          .createFromPath(
-            resolveTrayIconPath({
-              isPackaged: app.isPackaged,
-              resourcesPath: process.resourcesPath,
-              appRoot: resolve(__dirname, "../.."),
-            }),
-          )
-          .resize({ width: 18, height: 18 }),
-        translate: t,
-        initial: appStatus.get(),
-        actions: {
-          open: showMainWindow,
-          searchNow: () => {
-            void scheduler?.runNow().then((outcome) => {
-              if (!outcome.ok)
-                logger.log("warn", `search from the tray not started: ${outcome.code}`);
-            });
+    // The menu-bar (tray) icon is made and removed as the "Show the app in" setting says.
+    const setTray = (visible: boolean): boolean => {
+      if (!visible) {
+        tray?.destroy();
+        tray = null;
+        return false;
+      }
+      if (tray !== null) return true;
+      try {
+        tray = createTrayController({
+          icon: nativeImage
+            .createFromPath(
+              resolveTrayIconPath({
+                isPackaged: app.isPackaged,
+                resourcesPath: process.resourcesPath,
+                appRoot: resolve(__dirname, "../.."),
+              }),
+            )
+            .resize({ width: 18, height: 18 }),
+          translate: t,
+          initial: appStatus.get(),
+          actions: {
+            open: showMainWindow,
+            searchNow: () => {
+              void scheduler?.runNow().then((outcome) => {
+                if (!outcome.ok)
+                  logger.log("warn", `search from the tray not started: ${outcome.code}`);
+              });
+            },
+            quit: () => app.quit(),
           },
-          quit: () => app.quit(),
-        },
-      });
-    } catch (error) {
-      logger.log("error", `tray unavailable: ${String(error)}`);
-    }
+        });
+      } catch (error) {
+        logger.log("error", `tray unavailable: ${String(error)}`);
+      }
+      return tray !== null;
+    };
+    applyPresenceNow = (presence) =>
+      applyPresence({ presence, platform: process.platform, dock: app.dock, setTray });
+    applyPresenceNow((await settingsRepository.get()).app.presence);
 
     // Catch-up at start: a scheduled run that is due runs once now. The update check runs once a day.
     void scheduler?.check();

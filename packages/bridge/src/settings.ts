@@ -3,11 +3,14 @@ import { z } from "zod";
 export const AI_PROVIDERS = ["anthropic", "openai", "openai-compatible"] as const;
 export const UI_LANGUAGES = ["system", "en", "it"] as const;
 export const CLOSE_BEHAVIORS = ["ask", "keep-running", "quit"] as const;
+/** Where the app shows on macOS: in the Dock, in the menu bar (the tray), or in both. */
+export const APP_PRESENCES = ["both", "dock", "menu-bar"] as const;
 export const SEARCH_PROVIDERS = ["duckduckgo", "brave", "tavily", "serper"] as const;
 
 export type AiProvider = (typeof AI_PROVIDERS)[number];
 export type UiLanguage = (typeof UI_LANGUAGES)[number];
 export type CloseBehavior = (typeof CLOSE_BEHAVIORS)[number];
+export type AppPresence = (typeof APP_PRESENCES)[number];
 export type SearchProvider = (typeof SEARCH_PROVIDERS)[number];
 
 /** Bounds shared by the settings screen (native inputs) and the main-process validation. */
@@ -88,6 +91,8 @@ const jobsSection = z.strictObject({
 const appSection = z.strictObject({
   closeBehavior: z.enum(CLOSE_BEHAVIORS),
   launchAtLogin: z.boolean(),
+  /** Only macOS tells the Dock from the menu bar; elsewhere the setting changes nothing. */
+  presence: z.enum(APP_PRESENCES).default("both"),
 });
 
 const updatesSection = z.strictObject({ checkEnabled: z.boolean() });
@@ -148,7 +153,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   notifications: { enabled: true },
   scheduler: { intervalHours: 24 },
   jobs: { maxAgeDays: 30 },
-  app: { closeBehavior: "ask", launchAtLogin: false },
+  app: { closeBehavior: "ask", launchAtLogin: false, presence: "both" },
   updates: { checkEnabled: true },
 };
 

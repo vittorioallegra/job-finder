@@ -16,7 +16,7 @@ describe("settings draft", () => {
       notifications: { enabled: true },
       scheduler: { intervalHours: 24 },
       jobs: { maxAgeDays: 30 },
-      app: { closeBehavior: "ask", launchAtLogin: false },
+      app: { closeBehavior: "ask", launchAtLogin: false, presence: "both" },
       updates: { checkEnabled: true },
     });
   });

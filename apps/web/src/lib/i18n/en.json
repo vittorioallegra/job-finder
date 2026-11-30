@@ -181,7 +181,14 @@
       "closeAsk": "Ask me each time",
       "closeKeepRunning": "Keep running in the background",
       "closeQuit": "Quit the app",
-      "launchAtLogin": "Launch at login"
+      "launchAtLogin": "Launch at login",
+      "presenceLabel": "Show the app in",
+      "presenceHint": "With the Dock icon alone, closing the window keeps the app in the Dock; with the menu bar alone, it has no Dock icon and is reached from the menu bar.",
+      "presence": {
+        "both": "The Dock and the menu bar",
+        "dock": "The Dock only",
+        "menu-bar": "The menu bar only"
+      }
     },
     "updates": {
       "checkEnabled": "Check for new versions",

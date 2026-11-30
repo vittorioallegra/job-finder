@@ -1,5 +1,5 @@
 // protects=the settings screen loads and saves values through the bridge, never shows a stored key, leaves only Remove once a key is saved (the input and Save return after removing), keeps a key per provider, sets up Ollama;
-// fails_when=the manual update check is missing or its answer is not shown, a choice of no AI still shows the AI fields or is not saved as off, an invalid change is saved, a key value is shown, a saved key still shows its input or Save, Remove shows without a key, a key leaks across providers;
+// fails_when=the Dock and menu bar choice shows outside macOS or is not saved, the manual update check is missing or its answer is not shown, a choice of no AI still shows the AI fields or is not saved as off, an invalid change is saved, a key value is shown, a saved key still shows its input or Save, Remove shows without a key, a key leaks across providers;
 // no_claim=visual layout, keyboard focus order and the real OS keychain are not checked here.
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -438,6 +438,34 @@ describe("settings screen", () => {
     await act(async () => {});
     expect(container.querySelector('[role="alert"]')?.textContent).toContain(
       "could not be completed",
+    );
+  });
+
+  it("lets the user pick where the app shows on macOS only, and saves the choice", async () => {
+    for (const platform of ["linux", "win32"]) {
+      await render(createMemoryBridge({ platform }));
+      expect(container.textContent).not.toContain("Show the app in");
+      act(() => root.unmount());
+      root = createRoot(container);
+    }
+
+    const memory = createMemoryBridge({ platform: "darwin" });
+    const update = vi.fn(memory.settings.update);
+    await render({ ...memory, settings: { ...memory.settings, update } });
+    const select = field(container, "Show the app in");
+    expect(
+      [...(select as unknown as HTMLSelectElement).options].map((option) => option.textContent),
+    ).toEqual(["The Dock and the menu bar", "The Dock only", "The menu bar only"]);
+    expect((select as unknown as HTMLSelectElement).value).toBe("both");
+
+    await act(async () => {
+      setInputValue(field(container, "Show the app in"), "menu-bar");
+    });
+    await act(async () => {
+      button(container, "Save settings").click();
+    });
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ app: expect.objectContaining({ presence: "menu-bar" }) }),
     );
   });
 

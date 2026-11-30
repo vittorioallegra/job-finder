@@ -1,5 +1,5 @@
 // protects=settings sections round-trip through the database, a patch changes only the sections it names, and malformed stored rows fall back to defaults;
-// fails_when=a user who had an AI set up loses it after an update, a patch resets other sections, an invalid patch is written, or a corrupt row makes the whole settings object unreadable;
+// fails_when=settings saved before the Dock choice stop loading, a user who had an AI set up loses it after an update, a patch resets other sections, an invalid patch is written, or a corrupt row makes the whole settings object unreadable;
 // no_claim=concurrent writers and transaction atomicity across sections are not covered here.
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -79,5 +79,19 @@ describe("settings repository", () => {
     expect((await repository.get()).ai.enabled).toBe(false);
     // A fresh install has no AI until the user picks one.
     expect(DEFAULT_APP_SETTINGS.ai.enabled).toBe(false);
+  });
+
+  it("reads app settings saved before the Dock and menu bar choice as showing in both", async () => {
+    await database.db.insert(settings).values({
+      key: "settings.app",
+      value: JSON.stringify({ closeBehavior: "keep-running", launchAtLogin: true }),
+      updatedAt: 1,
+    });
+    const repository = createSettingsRepository(database.db);
+    expect((await repository.get()).app).toEqual({
+      closeBehavior: "keep-running",
+      launchAtLogin: true,
+      presence: "both",
+    });
   });
 });

@@ -2,6 +2,7 @@ import {
   AppSettingsPatchSchema,
   type AppSettings,
   type AppSettingsPatch,
+  type AppPresence,
   type CloseBehavior,
   type SearchProvider,
   type UiLanguage,
@@ -29,6 +30,7 @@ export interface SettingsDraft {
   maxAgeDays: string;
   closeBehavior: CloseBehavior;
   launchAtLogin: boolean;
+  presence: AppPresence;
   checkUpdates: boolean;
 }
 
@@ -50,6 +52,7 @@ export function draftFromSettings(settings: AppSettings): SettingsDraft {
     maxAgeDays: String(settings.jobs.maxAgeDays),
     closeBehavior: settings.app.closeBehavior,
     launchAtLogin: settings.app.launchAtLogin,
+    presence: settings.app.presence,
     checkUpdates: settings.updates.checkEnabled,
   };
 }
@@ -71,7 +74,11 @@ export function patchFromDraft(draft: SettingsDraft): AppSettingsPatch | null {
     notifications: { enabled: draft.notifications },
     scheduler: { intervalHours: Number(draft.intervalHours) },
     jobs: { maxAgeDays: Number(draft.maxAgeDays) },
-    app: { closeBehavior: draft.closeBehavior, launchAtLogin: draft.launchAtLogin },
+    app: {
+      closeBehavior: draft.closeBehavior,
+      launchAtLogin: draft.launchAtLogin,
+      presence: draft.presence,
+    },
     updates: { checkEnabled: draft.checkUpdates },
   };
   const parsed = AppSettingsPatchSchema.safeParse(patch);

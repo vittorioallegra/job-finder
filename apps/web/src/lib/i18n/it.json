@@ -181,7 +181,14 @@
       "closeAsk": "Chiedimelo ogni volta",
       "closeKeepRunning": "Continua in background",
       "closeQuit": "Chiudi l'app",
-      "launchAtLogin": "Avvia al login"
+      "launchAtLogin": "Avvia al login",
+      "presenceLabel": "Mostra l'app in",
+      "presenceHint": "Con la sola icona nel Dock, chiudendo la finestra l'app resta nel Dock; con la sola barra dei menu, non ha icona nel Dock e si raggiunge dalla barra dei menu.",
+      "presence": {
+        "both": "Dock e barra dei menu",
+        "dock": "Solo il Dock",
+        "menu-bar": "Solo la barra dei menu"
+      }
     },
     "updates": {
       "checkEnabled": "Controlla le nuove versioni",

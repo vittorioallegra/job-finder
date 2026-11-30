@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  APP_PRESENCES,
   SETTING_LIMITS,
   type AppSettings,
   type SecretsStatus,
@@ -179,6 +180,11 @@ function SettingsForm({ initialSettings, initialSecrets, bridge }: SettingsFormP
     { value: "en", label: t("settings.language.en") },
     { value: "it", label: t("settings.language.it") },
   ];
+  // The Dock and the menu bar are told apart on macOS only.
+  const presenceOptions: SelectOption[] = APP_PRESENCES.map((value) => ({
+    value,
+    label: t(`settings.window.presence.${value}`),
+  }));
   const closeOptions: SelectOption[] = [
     { value: "ask", label: t("settings.window.closeAsk") },
     { value: "keep-running", label: t("settings.window.closeKeepRunning") },
@@ -291,6 +297,17 @@ function SettingsForm({ initialSettings, initialSecrets, bridge }: SettingsFormP
             change("closeBehavior", event.target.value as SettingsDraft["closeBehavior"])
           }
         />
+        {bridge.platform === "darwin" ? (
+          <SelectInput
+            label={t("settings.window.presenceLabel")}
+            hint={t("settings.window.presenceHint")}
+            options={presenceOptions}
+            value={draft.presence}
+            onChange={(event) =>
+              change("presence", event.target.value as SettingsDraft["presence"])
+            }
+          />
+        ) : null}
         {isLinux ? null : (
           <CheckboxInput
             label={t("settings.window.launchAtLogin")}
