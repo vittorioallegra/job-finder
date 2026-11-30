@@ -58,7 +58,7 @@ import { createSecretStore, createSettingsSecretRows } from "./secrets/store";
 import { readAiKey } from "./ai/keys";
 import { createSettingsRepository } from "./settings/repository";
 import { APP_HOST, APP_SCHEME, resolveAppRequest } from "./protocol/app-protocol";
-import { INGEST_PROGRESS_CHANNEL } from "@job-finder/bridge";
+import { INGEST_PROGRESS_CHANNEL, JOBS_CHANGED_CHANNEL } from "@job-finder/bridge";
 import { createTranslator, resolveMainLanguage } from "./i18n";
 import { buildContentSecurityPolicy } from "./security/csp";
 import { createMainWindow } from "./window";
@@ -371,7 +371,22 @@ if (gotSingleInstanceLock) {
       settings: settingsRepository,
       scoring,
       newJobsOf: (runId) => newJobsSinceRun(database.db, runId),
+      filter: async () => {
+        const saved = await profileRepository.get();
+        return saved === null
+          ? undefined
+          : filterFromPreferences(
+              saved.profile.preferences,
+              (await settingsRepository.get()).jobs.maxAgeDays,
+            );
+      },
       log: (level, message) => logger.log(level, message),
+      // The Jobs screen reads its lists once: tell it that scores were written.
+      onScored: () => {
+        for (const window of BrowserWindow.getAllWindows()) {
+          window.webContents.send(JOBS_CHANGED_CHANNEL);
+        }
+      },
     });
     const documentsRoot = join(userData, "applications");
     const uploadsRoot = join(app.getPath("temp"), "job-finder-uploads");
@@ -447,6 +462,8 @@ if (gotSingleInstanceLock) {
       storeJobs: async (postings) => {
         const stored = await directoryJobStore.store(postings);
         await refreshCompanyCountries(database.db);
+        // Most jobs of the profile arrive this way: score the ones that have no score yet.
+        if (stored > 0) void autoScoring?.handleJobsStored();
         return stored;
       },
       knownHosts: async () =>
@@ -625,7 +642,18 @@ if (gotSingleInstanceLock) {
         settings: settingsRepository,
         secrets: secretStore,
         ai: aiConnection,
-        profile: profileRepository,
+        profile: {
+          ...profileRepository,
+          save: async (input, now) => {
+            const before = await profileRepository.get();
+            const record = await profileRepository.save(input, now);
+            // A new scoring version leaves every job without a score: score them again.
+            if (before !== null && before.version !== record.version) {
+              void autoScoring?.handleProfileChanged();
+            }
+            return record;
+          },
+        },
         cvImport,
         profileReview,
         profileExport,

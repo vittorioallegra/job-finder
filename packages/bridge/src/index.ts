@@ -128,6 +128,8 @@ export interface JobFinderBridge {
     detail(request: JobDetailRequest): Promise<JobDetail | null>;
     /** Dismisses or restores a job, or marks it viewed. Resolves false when the job does not exist. */
     flag(request: JobFlagRequest): Promise<boolean>;
+    /** Called when the jobs or their scores changed in the background; read the lists again. Returns the unsubscribe. */
+    onChanged(listener: () => void): () => void;
   };
   readonly applications: {
     /** Every application, newest status change first. The renderer filters and groups them. */

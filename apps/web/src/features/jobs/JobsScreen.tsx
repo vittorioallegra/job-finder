@@ -164,6 +164,18 @@ export function JobsScreen() {
     [bridge, readLists, applied, sort],
   );
 
+  // Scores written by a background run (after a scan or a background read) show without a reload.
+  useEffect(
+    () =>
+      bridge.jobs.onChanged(() => {
+        void readLists(applied, sort).then(
+          (lists) => setLoad({ status: "ready", ...lists }),
+          () => undefined,
+        );
+      }),
+    [bridge, readLists, applied, sort],
+  );
+
   // A notification opens `?new=1` (new jobs only). The link is cleared once applied, so the filter is
   // set once per click. The apply step reads the current state through a ref, so the effect runs only
   // when the link or the load state changes.

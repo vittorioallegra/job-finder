@@ -170,6 +170,7 @@ export function createMemoryBridge(options: MemoryBridgeOptions = {}): JobFinder
     },
     // No filtering here: the list returns the jobs it was given, in their given order.
     jobs: {
+      onChanged: () => () => undefined,
       list: async () => structuredClone(jobs),
       detail: async ({ jobId }) => {
         const job = jobs.find((item) => item.id === jobId);

@@ -1,5 +1,5 @@
 // protects=the jobs screen lists open jobs with scores, scans only when companies exist, opens with the profile's preferences as the filter, links to the sources, follows a scan in a log and cancels it, asks for consent before scoring with a cloud provider, explains an empty list with places by the company-country rule, and shows an error with a retry;
-// fails_when=scoring is offered with the AI off, an unscored job looks scored, a scan starts without companies, the profile's preferences are ignored, a cancel misses its run, a cloud call goes without consent, an empty list with places gives no reason or no link to the sources, or an error shows a blank page;
+// fails_when=scores written in the background do not show until the screen is reopened, scoring is offered with the AI off, an unscored job looks scored, a scan starts without companies, the profile's preferences are ignored, a cancel misses its run, a cloud call goes without consent, an empty list with places gives no reason or no link to the sources, or an error shows a blank page;
 // no_claim=layout, keyboard focus order, the real provider's answers and the real engine run are not checked here; the core ranking tests and the engine and ingestion tests cover the scoring and the run, and company entry is tested on the Sources screen.
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -109,6 +109,34 @@ describe("jobs screen", () => {
       button(container, "Open").click();
     });
     expect(container.textContent).toContain("Dismiss");
+  });
+
+  it("shows the scores a background run wrote without a reload, and stops listening when it closes", async () => {
+    const bridge = createMemoryBridge({ companies: [acme], jobs: [posting] });
+    let scored = false;
+    bridge.jobs.list = async () => [{ ...posting, score: scored ? 77 : null }];
+    let notify: (() => void) | undefined;
+    let unsubscribed = false;
+    bridge.jobs.onChanged = (listener) => {
+      notify = listener;
+      return () => {
+        unsubscribed = true;
+      };
+    };
+    await render(bridge);
+    expect(container.textContent).toContain("Not scored yet");
+    expect(container.textContent).not.toContain("77");
+
+    // A background run scores the job while the screen stays open.
+    scored = true;
+    await act(async () => notify?.());
+    await act(async () => {});
+    expect(container.textContent).not.toContain("Not scored yet");
+    expect(container.textContent).toContain("77");
+
+    act(() => root.unmount());
+    expect(unsubscribed).toBe(true);
+    root = createRoot(container);
   });
 
   it("shows an error with a retry when the lists cannot be read, and recovers on retry", async () => {

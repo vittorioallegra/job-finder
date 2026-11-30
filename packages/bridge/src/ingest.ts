@@ -5,6 +5,12 @@ import type { ApplicationStatus } from "@job-finder/core/applications";
 /** Main pushes run progress on this channel; the renderer receives it through `ingest.onProgress`. */
 export const INGEST_PROGRESS_CHANNEL = "ingest:progress";
 
+/**
+ * Main pushes this when the jobs or their scores changed without the renderer asking (the scores of a
+ * background run): the renderer reads its lists again through `jobs.onChanged`.
+ */
+export const JOBS_CHANGED_CHANNEL = "jobs:changed";
+
 function isHttpUrl(value: string): boolean {
   try {
     const url = new URL(value);

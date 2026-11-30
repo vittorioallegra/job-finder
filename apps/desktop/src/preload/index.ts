@@ -12,6 +12,8 @@ import type {
 
 // Repeats INGEST_PROGRESS_CHANNEL from packages/bridge: the sandboxed preload imports nothing else.
 const INGEST_PROGRESS = "ingest:progress";
+// Repeats JOBS_CHANGED_CHANNEL from packages/bridge.
+const JOBS_CHANGED = "jobs:changed";
 // Repeats APP_STATUS_CHANNEL and APP_OPEN_NEW_JOBS_CHANNEL from packages/bridge, for the same reason.
 const APP_STATUS_CHANGED = "app:status-changed";
 const APP_OPEN_NEW_JOBS = "app:open-new-jobs";
@@ -99,6 +101,13 @@ const api: JobFinderBridge = {
     list: (request) => invoke("jobs:list", request),
     detail: (request) => invoke("jobs:detail", request),
     flag: (request) => invoke("jobs:flag", request),
+    onChanged: (listener: () => void) => {
+      const handler = () => listener();
+      ipcRenderer.on(JOBS_CHANGED, handler);
+      return () => {
+        ipcRenderer.removeListener(JOBS_CHANGED, handler);
+      };
+    },
   },
   applications: {
     list: () => invoke("applications:list"),
