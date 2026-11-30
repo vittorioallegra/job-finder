@@ -82,6 +82,7 @@ import {
 } from "./lifecycle/close";
 import { createTrayController, type TrayController } from "./tray/tray";
 import { resolveTrayIconPath } from "./tray/icon";
+import { setDisplayName } from "./app-name";
 import { createUpdateService, type UpdateService } from "./updates/update-service";
 import { createAppStatusStore } from "./app-status";
 import { applyLaunchAtLogin } from "./login-item";
@@ -98,6 +99,9 @@ protocol.registerSchemesAsPrivileged([
     privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: false },
   },
 ]);
+
+// The menus say "Job Finder" instead of the package name; the data folder stays where it is.
+setDisplayName(app);
 
 /** Matches `appId` in electron-builder.yml; Windows groups notifications and taskbar entries by it. */
 const APP_USER_MODEL_ID = "dev.job-finder.desktop";

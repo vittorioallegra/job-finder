@@ -1,12 +1,12 @@
 // protects=the packaged-style build opens one window with the home screen, starts the engine utility process (ready after a ping), and a second launch focuses it instead of opening another;
-// fails_when=the window does not load the renderer, or a second instance keeps running or creates a second window;
+// fails_when=the app is not called Job Finder or its data folder moves with the name, the window does not load the renderer, or a second instance keeps running or creates a second window;
 // no_claim=installers, code signing and the packaged app on Windows and Linux are covered by a later step.
 import { _electron as electron, expect, test } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 
 const mainEntry = resolve(__dirname, "../out/main/index.js");
 const electronBinary = createRequire(__filename)("electron") as string;
@@ -20,6 +20,12 @@ test("window opens and a second launch does not open a second window", async () 
 
   try {
     const window = await app.firstWindow();
+    // The menus (About, Hide, Quit) use the app's name, and the data folder is not moved by it.
+    expect(await app.evaluate(({ app: electronApp }) => electronApp.getName())).toBe("Job Finder");
+    const dataFolder = await app.evaluate(({ app: electronApp }) =>
+      electronApp.getPath("userData"),
+    );
+    expect(basename(dataFolder)).toBe(basename(userDataDir));
     // The brand link names the app in every UI language.
     await expect(window.getByRole("link", { name: /Job Finder/ })).toBeVisible();
     const logFile = join(userDataDir, "logs", "main.log");
